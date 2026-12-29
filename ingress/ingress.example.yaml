@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: paymenthub-web
+  namespace: paymenthub-dev
+spec:
+  # Ganti dengan nama IngressClass dari controller yang benar-benar terpasang.
+  ingressClassName: replace-with-installed-ingress-class
+  rules:
+    - host: paymenthub.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-ui
+                port:
+                  number: 18901
+    - host: api.paymenthub.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port:
+                  number: 54000

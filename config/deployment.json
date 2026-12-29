@@ -1,0 +1,177 @@
+{
+  "global": {
+    "namespace": "paymenthub-dev",
+    "default_branch": "dev-paymenthub-ntbs",
+    "docker_network": "paymenthub-dev",
+    "project_root": "workspace",
+    "kubernetes_image_mode": "local",
+    "containerd_socket": "/run/containerd/containerd.sock",
+    "enable_ingress": false,
+    "ingress_host": "paymenthub.local"
+  },
+  "services": {
+    "adapter-stpg": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/adapter-stpg.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/adapter-stpg",
+      "container_name": "adapter-stpg",
+      "entry_dll": "PaymentHub.Common.Adapter.Rtgs.Stpg.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18571,
+      "host_port": 18571,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": []
+    },
+    "adapter-cbs": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/adapter-cbs.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/adapter-cbs",
+      "container_name": "adapter-cbs",
+      "entry_dll": "PaymentHub.Common.Adapter.Rtgs.Cbs.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18561,
+      "host_port": 18561,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": []
+    },
+    "web-ui": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/web-ui.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/web-ui",
+      "container_name": "web-ui",
+      "entry_dll": "PaymentHub.Common.Web.Ui.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18901,
+      "host_port": 18901,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": []
+    },
+    "gateway": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/gateway.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/gateway",
+      "container_name": "gateway",
+      "entry_dll": "PaymentHub.Common.Gateway.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 54000,
+      "host_port": 54000,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": []
+    },
+    "syncronize-service": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/syncronize-service.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/syncronize-service",
+      "container_name": "syncronize-service",
+      "entry_dll": "PaymentHub.Common.Microservice.Syncronize.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18701,
+      "host_port": 18701,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": [
+        {
+          "name": "application-config",
+          "type": "file",
+          "source": "volumes/database/syncronize-service/paymenthub.common.microservice.syncronize.json",
+          "target": "/app/paymenthub.common.microservice.syncronize.json",
+          "read_only": true,
+          "kubernetes": {
+            "pvc": true,
+            "capacity": "1Gi",
+            "access_modes": [
+              "ReadWriteOnce"
+            ],
+            "storage_class": "paymenthub-local",
+            "reclaim_policy": "Retain"
+          }
+        }
+      ]
+    },
+    "rtgs-service": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/rtgs-service.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/rtgs-service",
+      "container_name": "rtgs-service",
+      "entry_dll": "PaymentHub.Common.Microservice.Rtgs.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18301,
+      "host_port": 18301,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": [
+        {
+          "name": "application-config",
+          "type": "file",
+          "source": "volumes/database/rtgs-service/paymenthub.common.microservice.rtgs.json",
+          "target": "/app/paymenthub.common.microservice.rtgs.json",
+          "read_only": true,
+          "kubernetes": {
+            "pvc": true,
+            "capacity": "1Gi",
+            "access_modes": [
+              "ReadWriteOnce"
+            ],
+            "storage_class": "paymenthub-local",
+            "reclaim_policy": "Retain"
+          }
+        }
+      ]
+    },
+    "ph-service": {
+      "enabled": true,
+      "repo": "https://github.com/zidanealfara-hash/ph-service.git",
+      "branch": "dev-paymenthub-ntbs",
+      "image": "paymenthub/ph-service",
+      "container_name": "ph-service",
+      "entry_dll": "PaymentHub.Common.Microservice.dll",
+      "app_kind": "aspnet",
+      "dotnet_version": "8.0",
+      "app_port": 18101,
+      "host_port": 18101,
+      "protocol": "http",
+      "startup_timeout": 60,
+      "replicas": 1,
+      "mounts": [
+        {
+          "name": "application-config",
+          "type": "file",
+          "source": "volumes/database/ph-service/paymenthub.common.microservice.json",
+          "target": "/app/paymenthub.common.microservice.json",
+          "read_only": true,
+          "kubernetes": {
+            "pvc": true,
+            "capacity": "1Gi",
+            "access_modes": [
+              "ReadWriteOnce"
+            ],
+            "storage_class": "paymenthub-local",
+            "reclaim_policy": "Retain"
+          }
+        }
+      ]
+    }
+  }
+}
